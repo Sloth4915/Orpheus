@@ -971,7 +971,7 @@ function getRem(rem = 1) {
 
 //#region Init
 
-let mobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+let mobile = 'ontouchstart' in window || /android|iphone|kindle|ipad/i.test(navigator.userAgent)
 if (mobile) document.documentElement.classList.add("mobile")
 
 let headerSize = mobile ? 34 : 22

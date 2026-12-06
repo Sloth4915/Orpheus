@@ -125,6 +125,8 @@
     height: 70px;
     order: 0;
     overflow-y: scroll;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 .header .table-settings-block {
     flex-direction: column;

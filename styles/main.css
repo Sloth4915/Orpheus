@@ -21,6 +21,8 @@ dialog {
 .horizontal-scroll {
     overflow-x: scroll;
     white-space: nowrap;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 .horizontal-scroll::-webkit-scrollbar {
     display: none;

@@ -22,7 +22,7 @@ const storageKeys = {
 const MISSING_LOGO = "https://frc-cdn.firstinspires.org/eventweb_frc/ProgramLogos/FIRSTicon_RGB_withTM.png"
 
 const toolName = "Orpheus"
-const version = "2.7.1"
+const version = "2.8.0"
 
 let eventKey
 let event_data
@@ -58,7 +58,12 @@ let onDesmosLoad = [() => {
 }]
 
 /*
-This API key should only be used on Orpheus. If you fork Orpheus, please get your own API key from https://www.thebluealliance.com/
+These API keys should only be used on Orpheus. If you fork Orpheus, please get your own API key from
+https://www.thebluealliance.com/
+https://www.match13.com/
+https://www.peekorobo.com/
+Yes I know that it is bad practice to put API keys in code. This isn't AI generated slop, I just couldn't think of a better way
+I considered making a middleman server of some kind but that's just going to be functionally the same as giving my API key out because anyone could spam that url
 */
 const TBA_KEY = "bmeU7Z99M2lCyuStu4sKU7NuLvsZAE3UoxBgxR5J3fcK6hDoZx92FcURLEHyHgTM"
 let usingTBA
@@ -1488,6 +1493,7 @@ document.addEventListener("keyup", (e) => {
 //#endregion
 
 //#region File and API loading functions (+ download, API Toggles, log download)
+
 // Loads data from TheBlueAlliance
 async function loadTBA(sub, onload, onError = null) {
     return loadOther(`https://www.thebluealliance.com/api/v3/${sub}?X-TBA-Auth-Key=${TBA_KEY}`, onload, onError)
