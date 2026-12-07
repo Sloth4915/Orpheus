@@ -57,20 +57,12 @@ let onDesmosLoad = [() => {
     document.querySelector("#top-add-graph").disabled = false
 }]
 
-/*
-These API keys should only be used on Orpheus. If you fork Orpheus, please get your own API key from
-https://www.thebluealliance.com/
-https://www.match13.com/
-https://www.peekorobo.com/
-Yes I know that it is bad practice to put API keys in code. This isn't AI generated slop, I just couldn't think of a better way
-I considered making a middleman server of some kind but that's just going to be functionally the same as giving my API key out because anyone could spam that url
-*/
-const TBA_KEY = "bmeU7Z99M2lCyuStu4sKU7NuLvsZAE3UoxBgxR5J3fcK6hDoZx92FcURLEHyHgTM"
 let usingTBA
 let usingTBAMatches
 let usingTBAMedia
 let usingDesmos
-let usingStatbotics
+let usingMatch13
+let usingPeekorobo
 
 let projectorMode = false
 
@@ -83,7 +75,8 @@ let processedData = {
             "name": {},
             "ranking": {},
             "matches_played": {},
-            "Statbotics": {}
+            "Match13": {},
+            "Peekorobo": {}
         }
     }
 }
@@ -159,8 +152,16 @@ document.querySelector("#top-load-event").onclick = function() {
     }
 }
 function loadEvent() {
-    if (usingStatbotics) {
-        internalMapping["Statbotics"] = {}
+    if (usingPeekorobo) internalMapping["Peekorobo"] = {}
+    if (usingMatch13) internalMapping["Match13"] = {
+        dpr: {"alias": "dpr", "type": "", "table": true},
+        elo: {"alias": "elo", "type": "", "table": true},
+        epa: {"alias": "epa", "type": "", "table": true},
+        sos: {"alias": "sos", "type": "", "table": true},
+        xAuto: {"alias": "xAuto", "type": "", "table": true},
+        xTele: {"alias": "xTele", "type": "", "table": true},
+        xEnd: {"alias": "xEnd", "type": "", "table": true},
+        xP: {"alias": "xP", "type": "", "table": true},
     }
 
     if (usingTBA) {
@@ -197,7 +198,7 @@ function loadEvent() {
                         }
                     })
                 }
-                if (usingStatbotics) {
+                /*if (usingStatbotics) {
                     loadOther("https://api.statbotics.io/v3/team_event/" + teamNum + "/" + eventKey, function(data) {
                         for (let key of Object.keys(data["epa"]["breakdown"])) {
                             let realName = ""
@@ -215,8 +216,49 @@ function loadEvent() {
                             processedData["orpheus"]["data"]["Statbotics"][realName][teamNum] = data["epa"]["breakdown"][key]
                         }
                     })
-                }
+                }*/
             }
+            if (usingMatch13) {
+                processedData["orpheus"]["data"]["Match13"]["dpr"] = {}
+                processedData["orpheus"]["data"]["Match13"]["elo"] = {}
+                processedData["orpheus"]["data"]["Match13"]["epa"] = {}
+                processedData["orpheus"]["data"]["Match13"]["sos"] = {}
+                processedData["orpheus"]["data"]["Match13"]["xAuto"] = {}
+                processedData["orpheus"]["data"]["Match13"]["xTele"] = {}
+                processedData["orpheus"]["data"]["Match13"]["xEnd"] = {}
+                processedData["orpheus"]["data"]["Match13"]["xP"] = {}
+                processedData["orpheus"]["data"]["Match13"]["Component"] = {}
+                internalMapping["Match13"]["Component"] = {}
+                loadMatch13("events/" + eventKey + "/teams", function(data) {
+                    console.warn("m13",data)
+                    for (let team of data.teams) {
+                        processedData["orpheus"]["data"]["Match13"]["dpr"][team.teamNumber] = team.dpr
+                        processedData["orpheus"]["data"]["Match13"]["elo"][team.teamNumber] = team.elo
+                        processedData["orpheus"]["data"]["Match13"]["epa"][team.teamNumber] = team.epa
+                        processedData["orpheus"]["data"]["Match13"]["sos"][team.teamNumber] = team.sos
+                        processedData["orpheus"]["data"]["Match13"]["xAuto"][team.teamNumber] = team.xAuto
+                        processedData["orpheus"]["data"]["Match13"]["xTele"][team.teamNumber] = team.xTele
+                        processedData["orpheus"]["data"]["Match13"]["xEnd"][team.teamNumber] = team.xEnd
+                        processedData["orpheus"]["data"]["Match13"]["xP"][team.teamNumber] = team.xpEnd
+
+                        for (let component of Object.keys(team.components)) {
+                            if (typeof processedData["orpheus"]["data"]["Match13"]["Component"][component] === "undefined") {
+                                let realName = ""
+                                for (let x of component.split("_")) realName = realName + " " + x.slice(0, 1).toUpperCase() + x.slice(1)
+                                realName = realName.trim()
+                                processedData["orpheus"]["data"]["Match13"]["Component"][component] = {}
+                                internalMapping["Match13"]["Component"][component] = {
+                                    "alias": realName,
+                                    "type": "",
+                                    "table": true
+                                }
+                            }
+                            processedData["orpheus"]["data"]["Match13"]["Component"][component][team.teamNumber] = team.components[component]
+                        }
+                    }
+                })
+            }
+            // TODO implement peekorobo (should be similar to match13)
         })
         if (usingTBAMatches) {
             loadTBA("event/" + eventKey + "/matches", function (data) {
@@ -1496,9 +1538,15 @@ document.addEventListener("keyup", (e) => {
 
 // Loads data from TheBlueAlliance
 async function loadTBA(sub, onload, onError = null) {
-    return loadOther(`https://www.thebluealliance.com/api/v3/${sub}?X-TBA-Auth-Key=${TBA_KEY}`, onload, onError)
+    return loadOther("https://script.google.com/macros/s/AKfycbzgCsOkKkD1Tb9f9w4CPhozHKo5c-c2UmcYI6MQ5_f0cXTM1vTEn-tYQnwrBqp7CIOTLQ/exec?request="+JSON.stringify({src:"tba",url:sub}), onload, onError)
 }
-async function loadOther(url, onload, onError = null) {
+async function loadMatch13(sub, onload, onError = null) {
+    return loadOther("https://script.google.com/macros/s/AKfycbzgCsOkKkD1Tb9f9w4CPhozHKo5c-c2UmcYI6MQ5_f0cXTM1vTEn-tYQnwrBqp7CIOTLQ/exec?request="+JSON.stringify({src:"match13",url:sub}), onload, onError)
+}
+async function loadPeekorobo(sub, onload, onError = null) {
+    return loadOther("https://script.google.com/macros/s/AKfycbzgCsOkKkD1Tb9f9w4CPhozHKo5c-c2UmcYI6MQ5_f0cXTM1vTEn-tYQnwrBqp7CIOTLQ/exec?request="+JSON.stringify({src:"peekorobo",url:sub}), onload, onError)
+}
+async function loadOther(url, onload, onError = null, headers = {}) {
     loading++
     setLoadingIndicator()
 
@@ -1517,7 +1565,7 @@ async function loadOther(url, onload, onError = null) {
         return
     }
 
-    await fetch(url).then(response => {
+    await fetch(url, {"headers": headers}).then(response => {
         if (!response.ok) {
             throw new Error("Network response was not ok")
         }
@@ -1562,20 +1610,8 @@ function checkLoading() {
 function setLoadingIndicator() {
     if (fullyOffline) {
         document.querySelector("#loading").className = ""
-        if (usingTBAMatches && usingStatbotics) {
-            document.querySelector("#loading-text").innerText = "You are offline, quals haven't started, or Statbotics is broken"
-            document.querySelector("#loading-status").innerText = "Turn off Statbotics & TBA Matches in the API menu or try again later"
-        } else if (usingStatbotics) {
-            document.querySelector("#loading-text").innerText = "You are offline, or Statbotics is broken"
-            document.querySelector("#loading-status").innerText = "Turn off Statbotics in the API menu or try again later"
-        }
-        else if (usingTBAMatches) {
-            document.querySelector("#loading-text").innerText = "You are offline or quals haven't started"
-            document.querySelector("#loading-status").innerText = "If quals haven't started, turn off TBA Matches in the API menu"
-        } else {
-            document.querySelector("#loading-text").innerText = "You are offline"
-            document.querySelector("#loading-status").innerText = "and data isn't currently saved for offline use"
-        }
+        document.querySelector("#loading-text").innerText = "You may be offline, one of the API services may be down, or the qualification schedule isn't yet released."
+        document.querySelector("#loading-status").innerText = "Try turning off the APIs and see if the issue is resolved."
         return
     }
     document.querySelector("#loading").className = ""
@@ -1599,11 +1635,11 @@ function download(filename, text) {
 }
 
 document.querySelector("#top-toggle-use-allapi").addEventListener("click", () => {
-    usingTBAMedia = usingTBAMatches = usingTBA = usingDesmos = usingStatbotics = true
+    usingTBAMedia = usingTBAMatches = usingTBA = usingDesmos = usingMatch13 = usingPeekorobo = true
     setEnabledAPIS()
 })
 document.querySelector("#top-toggle-use-noneapi").addEventListener("click", () => {
-    usingTBAMedia = usingTBAMatches = usingTBA = usingDesmos = usingStatbotics = false
+    usingTBAMedia = usingTBAMatches = usingTBA = usingDesmos = usingMatch13 = usingPeekorobo = false
     setEnabledAPIS()
 })
 document.querySelector("#top-toggle-use-tbaevent").addEventListener("click", () => {
@@ -1622,8 +1658,12 @@ document.querySelector("#top-toggle-use-desmos").addEventListener("click", () =>
     usingDesmos = !usingDesmos
     setEnabledAPIS()
 })
-document.querySelector("#top-toggle-use-statbotics").addEventListener("click", () => {
-    usingStatbotics = !usingStatbotics
+document.querySelector("#top-toggle-use-match13").addEventListener("click", () => {
+    usingMatch13 = !usingMatch13
+    setEnabledAPIS()
+})
+document.querySelector("#top-toggle-use-peekorobo").addEventListener("click", () => {
+    usingPeekorobo = !usingPeekorobo
     setEnabledAPIS()
 })
 
@@ -1638,7 +1678,8 @@ function setEnabledAPIS() {
         tbamatch: usingTBAMatches,
         tbamedia: usingTBAMedia,
         desmos: usingDesmos,
-        statbotics: usingStatbotics
+        match13: usingMatch13,
+        peekorobo: usingPeekorobo
     }, () => {
         location.reload()
     })
@@ -1667,7 +1708,7 @@ document.querySelector("#top-share-logs").addEventListener("click", () => {
                 } else return
             }
         }
-        if (confirm("For full transparency, the following information is included in the log: Orpheus Version, Current Time, Logs, Data, Mapping, Event Key, Orpheus Settings, Layouts, Lists, Browser Details. Would you like to proceed?")) {
+        if (confirm("For full transparency, the following information is included in the log: Orpheus Version, Current Time, Logs, Data, Mapping, Event Key, Orpheus Settings, API Data, Layouts, Lists, Browser Details. Would you like to proceed?")) {
             download("orpheus_log.json", JSON.stringify({
                 version,
                 "time": new Date() + "",
@@ -1677,7 +1718,7 @@ document.querySelector("#top-share-logs").addEventListener("click", () => {
                 mapping,
                 gameMapping,
                 graphSettings,
-                apis: {usingTBA, usingTBAMatches, usingTBAMedia, usingDesmos, usingStatbotics},
+                apis: {usingTBA, usingTBAMatches, usingTBAMedia, usingDesmos, usingPeekorobo, usingMatch13, api_data},
                 savedLayouts,
                 eventKey,
                 lists: Lists.lists,
@@ -1752,7 +1793,8 @@ function saveAPIData() {
         tbamatch: usingTBAMatches,
         tbamedia: usingTBAMedia,
         desmos: false,
-        statbotics: usingStatbotics
+        match13: usingMatch13,
+        peekorobo: usingPeekorobo
     }
 
     if (typeof api_data["lastSaved"] === "undefined") document.querySelector("#top-last-saved-apis").innerText = "No data saved"
@@ -1907,8 +1949,8 @@ localforage.getItem(storageKeys.SAVED_API_DATA, (err, val) => {
 
 localforage.getItem(storageKeys.ENABLED_APIS, (err, apis) => {
     if (apis === null) {
-        localforage.setItem(storageKeys.ENABLED_APIS, {tbaevent: true, tbamatch: true, tbamedia: true, desmos: true, statbotics: true})
-        apis = {tbaevent: true, tbamatch: true, tbamedia: true, desmos: true, statbotics: true}
+        localforage.setItem(storageKeys.ENABLED_APIS, {tbaevent: true, tbamatch: true, tbamedia: true, desmos: true, match13: true, peekorobo: true})
+        apis = {tbaevent: true, tbamatch: true, tbamedia: true, desmos: true, match13: true, peekorobo: true}
     }
 
     if (usingOffline) {
@@ -1917,13 +1959,13 @@ localforage.getItem(storageKeys.ENABLED_APIS, (err, apis) => {
     if (typeof api_data["lastSaved"] === "undefined") document.querySelector("#top-last-saved-apis").innerText = "No data saved"
     else document.querySelector("#top-last-saved-apis").innerText = "Last Saved for offline use: \n" + api_data["lastSaved"]
 
-    usingTBA = apis.tbaevent
+    usingTBA = apis.tbaevent ?? true
     document.querySelector("#top-toggle-use-tbaevent").innerText = "TBA API: " + (usingTBA ? "Enabled" : "Disabled")
 
-    usingTBAMatches = apis.tbamatch && usingTBA
+    usingTBAMatches = (apis.tbamatch ?? true) && usingTBA
     document.querySelector("#top-toggle-use-tbamatch").innerText = "TBA API (Matches): " + (usingTBAMatches ? "Enabled" : "Disabled")
 
-    usingTBAMedia = apis.tbamedia && usingTBA
+    usingTBAMedia = (apis.tbamedia ?? true) && usingTBA
     document.querySelector("#top-toggle-use-tbamedia").innerText = "TBA API (Media): " + (usingTBAMedia ? "Enabled" : "Disabled")
 
     showTeamIcons = showTeamIcons ? (usingTBA && usingTBAMedia) : false
@@ -1937,11 +1979,14 @@ localforage.getItem(storageKeys.ENABLED_APIS, (err, apis) => {
     showTeamIcons = showTeamIcons && usingTBA && usingTBAMedia
     saveGeneralSettings()
 
-    usingDesmos = apis.desmos
+    usingDesmos = apis.desmos ?? true
     document.querySelector("#top-toggle-use-desmos").innerText = "Desmos API: " + (usingDesmos ? "Enabled" : "Disabled")
 
-    usingStatbotics = apis.statbotics
-    document.querySelector("#top-toggle-use-statbotics").innerText = "Statbotics: " + (usingStatbotics ? "Enabled" : "Disabled")
+    usingMatch13 = apis.match13 ?? true
+    document.querySelector("#top-toggle-use-match13").innerText = "Match13: " + (usingMatch13 ? "Enabled" : "Disabled")
+
+    usingPeekorobo = apis.peekorobo ?? true
+    document.querySelector("#top-toggle-use-peekorobo").innerText = "Peekorobo: " + (usingPeekorobo ? "Enabled" : "Disabled")
 
     if (!--initLoading) finishInit()
 })

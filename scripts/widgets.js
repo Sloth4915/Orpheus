@@ -236,7 +236,6 @@ class Table extends Widget {
     }
     removeColumn(...[columns]) {
         if (typeof columns !== "object" || typeof columns[0] === "undefined") columns = [columns]
-        console.log(columns)
         for (let col of columns) {
             let column = col
             if (typeof col === "string") column = this.getColumnById(col)
@@ -652,7 +651,6 @@ class Table extends Widget {
         })
     }
     in(a) {
-        console.log(JSON.parse(JSON.stringify(a)))
         let teams = a["teams"]
         for (let team of teams) {
             if (typeof team_data[team] === "undefined") continue
@@ -802,12 +800,10 @@ class Graph extends Widget {
 
             for (let m in this.column.data[team]) {
                 if (!isNaN(parseFloat(m))) {
-                    console.log(graphSettings.x)
                     if (usingTBAMatches) {
                         if (graphSettings.x === "relative") {
                             if (!Object.keys(team_data[team].TBA.matches).includes(m)) continue
                             else {
-                                console.log(Object.keys(team_data[team].TBA.matches))
                                 let relativeNumber = Object.keys(team_data[team].TBA.matches).indexOf(""+m) + 1
                                 matches.push(relativeNumber)
                                 minX = Math.min(minX, relativeNumber)

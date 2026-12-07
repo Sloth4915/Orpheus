@@ -26,6 +26,7 @@ if (!devMode) {
                 if (stack[0].length < 10) immediateIssueLine = stack[1].split(/scripts\//g)[1].trim()
                 else immediateIssueLine = stack[0].split(/scripts\//g)[1].trim()
             } catch {}
+            // TODO fix stack logging here
             x(...params, immediateIssueLine)
             logs.push(["LOG", ...params, stack])
         }
