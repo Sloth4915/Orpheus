@@ -996,6 +996,24 @@ main.height = window.innerHeight - document.querySelector(".sticky-header").offs
 
 //#endregion
 
+//#region Devtools
+
+/**
+ * Returns the widget which contains a given HTML element.
+ */
+function getWidgetWhichContains(element, container = main) {
+    for (let child of container.children) {
+        if (child.widget.el.contains(element)) {
+            // If its a group, returns the widget that contains the element. If there isn't a child widget that contains it, then it must be an element part of the group widget itself (like the barrier between widgets)
+            if (child.widget.type === "group" || child.widget.type === "tabgroup") return getWidgetWhichContains(element, child.widget) ?? child.widget
+            return child.widget
+        }
+    }
+    return null
+}
+
+//#endregion
+
 WidgetBase.WidgetTypes["base"] = WidgetBase
 WidgetBase.WidgetTypes["group"] = WidgetGroup
 WidgetBase.WidgetTypes["tabs"] = WidgetTabGroup

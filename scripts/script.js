@@ -152,7 +152,12 @@ document.querySelector("#top-load-event").onclick = function() {
     }
 }
 function loadEvent() {
-    if (usingPeekorobo) internalMapping["Peekorobo"] = {}
+    if (usingPeekorobo) internalMapping["Peekorobo"] = {
+        auto: {"alias": "Auto ACE", "type": "", "table": true},
+        teleop: {"alias": "Teleop ACE", "type": "", "table": true},
+        endgame: {"alias": "Endgame ACE", "type": "", "table": true},
+        ace: {"alias": "ACE", "type": "", "table": true},
+    }
     if (usingMatch13) internalMapping["Match13"] = {
         dpr: {"alias": "dpr", "type": "", "table": true},
         elo: {"alias": "elo", "type": "", "table": true},
@@ -258,7 +263,22 @@ function loadEvent() {
                     }
                 })
             }
-            // TODO implement peekorobo (should be similar to match13)
+            if (usingPeekorobo) {
+                processedData["orpheus"]["data"]["Peekorobo"]["auto"] = {}
+                processedData["orpheus"]["data"]["Peekorobo"]["teleop"] = {}
+                processedData["orpheus"]["data"]["Peekorobo"]["endgame"] = {}
+                processedData["orpheus"]["data"]["Peekorobo"]["ace"] = {}
+                loadPeekorobo("event/" + eventKey + "/event_perfs", function(data) {
+                    console.warn("peekorobo",data)
+                    for (let team of data.perfs) {
+                        console.log(team)
+                        processedData["orpheus"]["data"]["Peekorobo"]["auto"][team["team_number"]] = team["auto"]
+                        processedData["orpheus"]["data"]["Peekorobo"]["teleop"][team["team_number"]] = team["teleop"]
+                        processedData["orpheus"]["data"]["Peekorobo"]["endgame"][team["team_number"]] = team["endgame"]
+                        processedData["orpheus"]["data"]["Peekorobo"]["ace"][team["team_number"]] = team["ace"]
+                    }
+                })
+            }
         })
         if (usingTBAMatches) {
             loadTBA("event/" + eventKey + "/matches", function (data) {

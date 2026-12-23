@@ -437,10 +437,11 @@ class Table extends Widget {
         return this.columns.includes(column)
     }
     setTextSizes(col) {
+        // TODO Optimize. Maybe save font sizes for each cell and interpolate between them?
         for (let el of Object.values(this.elements[col.columnId])) {
             let fontSize = 1.06
             do {
-                fontSize -= Math.max(el.scrollHeight - el.clientHeight, (el.scrollHeight - el.clientHeight) < 1 ? 0 : 20) / 200
+                fontSize -= Math.max(el.scrollHeight - el.clientHeight, (el.scrollHeight - el.clientHeight) < 1 ? 0 : 20) / 150
                 el.style.fontSize = fontSize + "rem"
                 if (fontSize < 0.6) break;
             }
@@ -450,7 +451,6 @@ class Table extends Widget {
     createTableCell(team, column) {
         let dataEl = element("div", "data", {"data-id": this.id})
         this.elements[column.id ?? column.columnId][team] = dataEl
-
 
         if (typeof column.data[team] !== "undefined") {
             if (column.mapping.type === "ratio" && (typeof column.mapping["summarize"] === "undefined" || column.mapping["summarize"] === "ratio")) {
@@ -1564,7 +1564,7 @@ class Welcome extends Widget {
 
         let help = element("a", "", {"innerText": "Orpheus Guide / User Manual", "target": "_blank", "rel": "noopener noreferrer", "href": "https://github.com/Sloth4915/Orpheus/blob/main/README.md"}, this.content)
 
-        let demo2025 = element("button", "", {"innerText": "Load Demo (2025 Reefscape)"})
+        let demo2025 = element("button", "", {"innerText": "Load Demo - Reefscape - 2025 PNW Auburn Event"})
         demo2025.addEventListener("click", () => {
             Events.on(Events.DATA_PROCESSED, () => {
                 let tabGroup = new WidgetTabGroup()
@@ -1614,7 +1614,7 @@ class Welcome extends Widget {
         })
         this.content.appendChild(demo2025)
 
-        let demo2026 = element("button", "", {"innerText": "Load Demo (2026 Rebuilt)"})
+        let demo2026 = element("button", "", {"innerText": "Load Demo - Rebuilt - 2026 PNW District Championship"})
         demo2026.addEventListener("click", () => {
 
         })

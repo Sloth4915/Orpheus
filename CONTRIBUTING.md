@@ -17,3 +17,8 @@ Orpheus is entirely written by humans, and it would be nice to keep it that way.
 Ideally, all features of Orpheus should be tested before pushing, because a lot of Orpheus is interconnected and changes may be far-reaching. 
 
 If fixing a breaking/critical issue during a competition, less rigorous testing is needed.
+
+### Devtools
+When working on Orpheus, it is suggested that you go into `scripts/errors.js` and turn `devMode=true`. This'll turn off the logging that Orpheus does, allowing devtools to work in a much more convenient and easy to use way. Do not forget to undo this before pushing. 
+
+If you're trying to easily access a widget, you can use the browser devtools to select an element within it and run the `getWidgetWhichContains($0)` function, which will return the widget that contains that element.
