@@ -1564,66 +1564,65 @@ class Welcome extends Widget {
 
         let help = element("a", "", {"innerText": "Orpheus Guide / User Manual", "target": "_blank", "rel": "noopener noreferrer", "href": "https://github.com/Sloth4915/Orpheus/blob/main/README.md"}, this.content)
 
-        let demo2025 = element("button", "", {"innerText": "Load Demo - Reefscape - 2025 PNW Auburn Event"})
-        demo2025.addEventListener("click", () => {
-            Events.on(Events.DATA_PROCESSED, () => {
-                let tabGroup = new WidgetTabGroup()
-
-                let table1 = new Table()
-                table1.addColumn(["orpheus`number", "orpheus`name", "match`Coral`L1", "match`Coral`L4", "match`Coral`Auto", "match`Coral`Total", "match`Climb Points", "pit`Drivetrain"])
-                table1.hardRefresh()
-
-                let teamInfo = new TeamInfo()
-                teamInfo.onListChange()
-                tabGroup.addChild(teamInfo)
-
-                let teamMedia = new TeamMedia()
-                tabGroup.addChild(teamMedia)
-
-                let matches = new Matches()
-                tabGroup.addChild(matches)
-
-                tabGroup.addChild(table1, 0)
-
-                let graph = new Graph()
-                graph.teams = [4915]
-                graph.name = "Graph - " + "Total Coral"
-                graph.graphDropdown.value = "match`Coral`Total"
-                graph.column = getColumnFromID("match`Coral`Total")
-                graph.hardRefresh()
-
-                main.addChild(tabGroup)
-                main.addChild(graph, 0.4)
-            })
-
-            mapping = demoMapping
-            uploadedData["pit"] = demoPit
-            uploadedData["match"] = demoData
-            eventKey = demoEvent
-            gameMapping = {
-                "year": 2025
-            }
-
-            usingTBA = true
-            usingTBAMatches = true
-            usingTBAMedia = true
-
-            loadEvent()
-
-            this.parent.removeChild(this)
-        })
-        this.content.appendChild(demo2025)
-
-        let demo2026 = element("button", "", {"innerText": "Load Demo - Rebuilt - 2026 PNW District Championship"})
-        demo2026.addEventListener("click", () => {
-
-        })
-        demo2026.disabled = true
-        this.content.appendChild(demo2026)
-
         let quickSetup = element("button", "", {"innerText": "Quick Setup (Mapping Generator)"})
         quickSetup.addEventListener("click", openMappingGenerator)
         this.content.appendChild(quickSetup)
+
+        let demoText = element("b", "", {"innerText": "Demo Data:"}, this.content)
+
+        for (let demo of demos) {
+            let button = element("button", "", {"innerText": "Load " + demo["eventName"] + " (" + demo["gameName"] + ")"}, this.content)
+            button.addEventListener("click", () => {
+                Events.on(Events.DATA_PROCESSED, () => {
+                    let tabGroup = new WidgetTabGroup()
+
+                    let table1 = new Table()
+                    table1.addColumn(demo["tableColumns"])
+                    table1.hardRefresh()
+
+                    let teamInfo = new TeamInfo()
+                    teamInfo.onListChange()
+                    tabGroup.addChild(teamInfo)
+
+                    let teamMedia = new TeamMedia()
+                    tabGroup.addChild(teamMedia)
+
+                    tabGroup.addChild(table1, 0)
+                    main.addChild(tabGroup)
+
+                    let rightSide = new WidgetGroup()
+                    rightSide.axis = "y"
+
+                    let graph = new Graph()
+                    graph.teams = [4915]
+                    graph.name = "Graph - " + demo["graphName"]
+                    graph.graphDropdown.value = demo["graphColumn"]
+                    graph.column = getColumnFromID(demo["graphColumn"])
+                    rightSide.addChild(graph)
+
+                    let matches = new Matches()
+                    rightSide.addChild(matches, 0.3)
+
+                    main.addChild(rightSide, 0.4)
+
+                    graph.hardRefresh()
+                })
+
+                mapping = demo["demoMapping"]
+                uploadedData["match"] = demo["demoData"]
+                uploadedData["pit"] = demo["demoPit"]
+                eventKey = demo["demoEvent"]
+                gameMapping = demo["gameMapping"]
+
+                usingTBA = usingTBAMatches = usingTBAMedia = usingDesmos = usingMatch13 = usingPeekorobo = true
+
+                loadEvent()
+
+                this.parent.removeChild(this)
+            })
+        }
+
+        let demoDataWarning = element("div", "", {"innerText": "Demo data is from 4915's public scouting data. Some data (names, comments, etc) are redacted, and the data may not be fully accurate."}, this.content)
 
         let setupChecklist = element("div", "setup-checklist", {}, this.content)
 
